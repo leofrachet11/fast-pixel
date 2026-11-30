@@ -36,8 +36,10 @@ import fast_pixel
 
 target = ((960, 700), (37, 74, 129))
 
-fast_pixel.wait_for_color(target, interval = 0.05)
-print('Colour found')
+if fast_pixel.wait_for_color(target, interval = 0.05, timeout = 10):
+    print('Colour found')
+else:
+    print('Timed out')
 ```
 
 ## API reference
@@ -48,5 +50,5 @@ Returns the mouse position as `(x, y)`.
 Returns the colour at that position as `(r, g, b)`.
 * `get_position_and_color()`
 Returns the mouse position and the colour under it as `((x, y), (r, g, b))`.
-* `wait_for_color(target, interval = 0.1)`
-Checks every `interval` seconds until the pixel is the target colour. `target` can be passed as `((x, y), (r, g, b))`, `(x, y), (r, g, b)` or `x, y, (r, g, b)`.
+* `wait_for_color(target, interval = 0.1, timeout = None)`
+Checks every `interval` seconds until the pixel is the target colour, then returns `True`. With a `timeout` in seconds it returns `False` if the colour hasn't appeared by then. Without one it waits forever. `target` can be passed as `((x, y), (r, g, b))`, `(x, y), (r, g, b)` or `x, y, (r, g, b)`.

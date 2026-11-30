@@ -1,4 +1,4 @@
-import sys, time
+import sys, time, math
 
 if sys.platform == 'win32':
     from .windows import get_position, read_pixel
@@ -27,8 +27,8 @@ def get_position_and_color() -> tuple[tuple[int, int], tuple[int, int, int]]:
 
     return (x, y), read_pixel(x, y)
 
-def wait_for_color(*args, interval = 0.1):
-    """Block until the pixel is the target colour."""
+def wait_for_color(*args, interval = 0.1, timeout = None) -> bool:
+    """Block until the pixel is the target colour. Returns False if timeout seconds pass first."""
     if len(args) == 1:
         position, target_colour = args[0]
     elif len(args) == 2:
@@ -40,6 +40,12 @@ def wait_for_color(*args, interval = 0.1):
         raise ValueError('Use wait_for_color(((x, y), (r, g, b))), wait_for_color((x, y), (r, g, b)) or wait_for_color(x, y, (r, g, b))')
 
     x, y = parse_coordinates(position)
+    target_colour = tuple(target_colour)
+    deadline = math.inf if timeout is None else time.monotonic() + timeout
 
     while read_pixel(x, y) != target_colour:
+        if time.monotonic() >= deadline:
+            return False
         time.sleep(interval)
+
+    return True
