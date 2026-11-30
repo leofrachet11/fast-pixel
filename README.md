@@ -1,6 +1,8 @@
-# Fast Pixel Scanner
+# Fast Pixel
 
-A highly optimized, cross-platform Python library for reading mouse positions and pixel colors on Windows and macOS.
+Reads the mouse position and the colour of any pixel on screen, on Windows and macOS.
+
+On macOS the colours are sRGB, 0 to 255, and equal what Digital Colour Meter shows in "Display in sRGB" mode. That holds on HDR and wide colour displays, with no display settings to change. Coordinates are in points, the same units the mouse position uses.
 
 ## Installation
 
@@ -8,11 +10,11 @@ A highly optimized, cross-platform Python library for reading mouse positions an
 pip install fast-pixel
 ```
 
+On macOS, allow your terminal in System Settings > Privacy & Security > Screen & System Audio Recording.
+
 ## Usage
 
-### 1. Basic Tracking
-
-Continuously track the mouse position and the color beneath it. (Note the use of `get_position_and_color` to do this in one call).
+### Tracking the mouse
 
 ```python
 import fast_pixel
@@ -27,32 +29,24 @@ except KeyboardInterrupt:
     print('\nExiting...')
 ```
 
-### 2. Waiting for a Color
-
-Pause your script until a specific pixel turns a specific color.
+### Waiting for a colour
 
 ```python
 import fast_pixel
 
-# Define your target: ((x, y), (R, G, B))
 target = ((960, 700), (37, 74, 129))
 
-print('Waiting for color...')
-# Blocks until the color matches, checking every 0.05 seconds
-if fast_pixel.wait_for_color(target, interval = 0.05):
-    print('Color found!')
-else:
-    print('Timed out.')
+fast_pixel.wait_for_color(target, interval = 0.05)
+print('Colour found')
 ```
 
-## API Reference
+## API reference
 
 * `get_position()`
-Returns current mouse coordinates as a tuple: `(x, y)`.
+Returns the mouse position as `(x, y)`.
 * `get_color(x, y)` or `get_color((x, y))`
-Returns the RGB color at the specified coordinates as a tuple: `(r, g, b)`.
+Returns the colour at that position as `(r, g, b)`.
 * `get_position_and_color()`
-Returns a nested tuple of the current position and color: `((x, y), (r, g, b))`.
+Returns the mouse position and the colour under it as `((x, y), (r, g, b))`.
 * `wait_for_color(target, interval = 0.1)`
-Blocks until the target coordinates match the target color. `target` can be passed as `((x, y), (r, g, b))`, `(x, y), (r, g, b)`, or `x, y, (r, g, b)`.
-```
+Checks every `interval` seconds until the pixel is the target colour. `target` can be passed as `((x, y), (r, g, b))`, `(x, y), (r, g, b)` or `x, y, (r, g, b)`.
