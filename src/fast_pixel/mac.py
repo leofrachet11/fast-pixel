@@ -32,12 +32,17 @@ def create_srgb_transform(display_id):
 
     return transform
 
-def get_position():
+def get_position() -> tuple[int, int]:
+    """Return the mouse position as (x, y), in points."""
     location = skylight.CGSCurrentInputPointerPosition()
 
     return math.floor(location.x), math.floor(location.y)
 
-def read_pixel(x, y):
+def get_color(x: int, y: int) -> tuple[int, int, int]:
+    """Return the sRGB colour of the pixel at x, y as (r, g, b), each 0 to 255."""
+    # A fractional position would move the captured area off the pixel grid
+    x = math.floor(x)
+    y = math.floor(y)
     point = CGPoint(x, y)
     display_id = ctypes.c_uint32()
     display_count = ctypes.c_uint32()

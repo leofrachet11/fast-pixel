@@ -34,9 +34,7 @@ except KeyboardInterrupt:
 ```python
 import fast_pixel
 
-target = ((960, 700), (37, 74, 129))
-
-if fast_pixel.wait_for_color(target, interval = 0.05, timeout = 10):
+if fast_pixel.wait_for_color(960, 700, (37, 74, 129), interval = 0.05, timeout = 10):
     print('Colour found')
 else:
     print('Timed out')
@@ -46,9 +44,9 @@ else:
 
 * `get_position()`
 Returns the mouse position as `(x, y)`.
-* `get_color(x, y)` or `get_color((x, y))`
+* `get_color(x, y)`
 Returns the colour at that position as `(r, g, b)`.
 * `get_position_and_color()`
 Returns the mouse position and the colour under it as `((x, y), (r, g, b))`.
-* `wait_for_color(target, interval = 0.1, timeout = None)`
-Checks every `interval` seconds until the pixel is the target colour, then returns `True`. With a `timeout` in seconds it returns `False` if the colour hasn't appeared by then. Without one it waits forever. `target` can be passed as `((x, y), (r, g, b))`, `(x, y), (r, g, b)` or `x, y, (r, g, b)`.
+* `wait_for_color(x, y, color, interval = 0.1, timeout = None)`
+Checks every `interval` seconds until the pixel at `x, y` is `color`, given as `(r, g, b)`, then returns `True`. With a `timeout` in seconds it returns `False` if the colour hasn't appeared by then. Without one it waits forever.

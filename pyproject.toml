@@ -4,11 +4,11 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "fast-pixel"
-version = "1.2.0"
+version = "2.0.0"
 authors = [{ name = "Leo Frachet", email = "leofrachet1@gmail.com" }]
 description = "A highly optimised, cross-platform mouse position and pixel color reader"
 readme = "README.md"
-requires-python = ">=3.9"
+requires-python = ">=3.10"
 classifiers = [
     "Programming Language :: Python :: 3",
     "License :: OSI Approved :: MIT License",
