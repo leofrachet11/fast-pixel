@@ -1,4 +1,4 @@
-import ctypes, math
+import ctypes, math, platform
 
 class CGPoint(ctypes.Structure):
     _fields_ = [('x', ctypes.c_double), ('y', ctypes.c_double)]
@@ -60,6 +60,8 @@ def get_color(x: int, y: int) -> tuple[int, int, int]:
     # Digital Colour Meter captures 15 x 15 points around the pixel, and glass surfaces come out different in a smaller area
     area = CGRect(CGPoint(x - 7, y - 7), CGSize(15, 15))
     images = skylight.SLSHWCaptureWindowListInRect(connection, windows, window_count.value, kSLSCaptureExtendedRange, area)
+    if not images:
+        raise RuntimeError(f'macOS {platform.mac_ver()[0]} returned no screen capture at ({x}, {y}), so it may no longer allow the private call fast_pixel uses')
 
     image = core_foundation.CFArrayGetValueAtIndex(images, 0)
     if core_graphics.CGImageGetBitsPerComponent(image) != 16:
@@ -83,6 +85,12 @@ skylight = ctypes.CDLL('/System/Library/PrivateFrameworks/SkyLight.framework/Sky
 core_graphics = ctypes.CDLL('/System/Library/Frameworks/CoreGraphics.framework/CoreGraphics')
 core_foundation = ctypes.CDLL('/System/Library/Frameworks/CoreFoundation.framework/CoreFoundation')
 color_sync = ctypes.CDLL('/System/Library/Frameworks/ColorSync.framework/ColorSync')
+
+# These are private to macOS, so an update can take them away
+private_names = ['CGSMainConnectionID', 'CGSCurrentInputPointerPosition', 'CGSGetOnScreenWindowCount', 'CGSGetOnScreenWindowList', 'SLSHWCaptureWindowListInRect', 'kSLSCaptureExtendedRange']
+missing_names = ', '.join(name for name in private_names if not hasattr(skylight, name))
+if missing_names:
+    raise NotImplementedError(f'macOS {platform.mac_ver()[0]} no longer has {missing_names}, which fast_pixel needs to read the screen')
 
 declare(skylight.CGSCurrentInputPointerPosition, CGPoint)
 declare(skylight.CGSGetOnScreenWindowCount, ctypes.c_int, ctypes.c_int, ctypes.c_int, ctypes.c_void_p)
